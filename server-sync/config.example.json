@@ -1,0 +1,10 @@
+{
+  "sourcePath": "\\\\server\\share\\emarbackup",
+  "outputJson": "..\\emar-data.json",
+  "backupDir": "..\\backups",
+  "workDir": ".\\sync-work",
+  "python": "python",
+  "ocrScript": "..\\ocr\\pdf_to_ocr.py",
+  "retentionDays": 7,
+  "preserveLocalSignoffs": true
+}
