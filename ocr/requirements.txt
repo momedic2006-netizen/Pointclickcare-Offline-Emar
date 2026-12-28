@@ -1,0 +1,5 @@
+# Optional Python packages. The converter shells out to Poppler and Tesseract,
+# so these packages are not required for the default command-line path.
+# Install with: pip install -r requirements.txt
+pypdf>=4.0
+pytesseract>=0.3.10
