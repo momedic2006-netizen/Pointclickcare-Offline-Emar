@@ -2,6 +2,8 @@
 
 A 100% offline, single-file HTML medication administration record for assisted living and long-term care facilities during EHR downtime. It runs in Chrome, including Chromebooks, with no cloud service and no external network requests.
 
+> **Disclaimer & Trademark Notice:** This is an independent, open-source project and is **not affiliated with, endorsed by, or sponsored by PointClickCare**. *PointClickCare* and any related product names are trademarks or registered trademarks of PointClickCare Technologies Inc. (or their respective owners). This software is provided **"as is," at your own risk**—test and verify that it works properly, including all imported orders, OCR results, and sign-offs, before relying on it during a real outage.
+
 This repository is a public demo. It contains **fictional residents only** (John Doe, Henry Jekyll, Edward Hyde, Jane Doe, Sherlock Holmes, and Mary Shelley). Do not commit real resident PDFs, backups, or exports.
 
 ## Screenshots
@@ -116,6 +118,7 @@ The server binds only to private RFC1918 addresses (10.0.0.0/8, 172.16.0.0/12, 1
 - The HTML app makes no external network requests. Data stays in the browser's local storage, or in local JSON files written by the launcher or LAN server.
 - The sample residents, contacts, providers, and scanned administration sheet in this repository are fictional.
 - Do not upload real resident documents to a public repository.
+- **Independent project / trademark notice:** This project is not affiliated with, endorsed by, or sponsored by PointClickCare. PointClickCare is a trademark of PointClickCare Technologies Inc. Use at your own risk and verify thoroughly before clinical use.
 - This software is an emergency downtime aid. It does not replace the facility EHR, clinical judgment, or required documentation procedures. Verify imported orders and sign-offs before relying on them during an outage.
 
 ## License
