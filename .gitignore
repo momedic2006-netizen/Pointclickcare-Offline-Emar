@@ -1,0 +1,23 @@
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Real patient exports and local backups. Do not commit PHI.
+*.pdf
+!ocr/samples/sample-scanned-admin-sheet.pdf
+*backup*.json
+imported-from-pdfs.json
+emar-data.json
+emar-data-backup.json
+backups/
+ocr/ocr-output/
+ocr/samples/ocr-output/
+server-sync/config.json
+server-sync/sync-work/
+
+# Local temp files
+*.tmp
+*.log
+__pycache__/
+*.pyc

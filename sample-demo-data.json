@@ -1,0 +1,1475 @@
+{
+  "app": "local-emar",
+  "version": 1,
+  "settings": {
+    "dueBeforeMinutes": 60,
+    "lateAfterMinutes": 60,
+    "audioEnabled": false
+  },
+  "activeNurse": {
+    "name": "",
+    "initials": ""
+  },
+  "residents": [
+    {
+      "id": "demo_john_doe",
+      "sourceId": "DEMO-101",
+      "name": "Doe, John",
+      "room": "101A",
+      "unit": "South Hall",
+      "dob": "03/14/1942",
+      "allergies": "Penicillin",
+      "codeStatus": "DNR",
+      "notes": "Fictional demo resident. Demo address: 123 Maple Ave.",
+      "meds": [
+        {
+          "id": "demo_john_lisinopril",
+          "name": "Lisinopril Oral Tablet 10 MG (Lisinopril)",
+          "dose": "Give 1 tablet",
+          "route": "PO",
+          "times": [
+            "08:00",
+            "12:10",
+            "17:00",
+            "21:00"
+          ],
+          "type": "scheduled",
+          "kind": "medication",
+          "instructions": "Give 1 tablet by mouth. Scheduled AM, PM, and bedtime doses.",
+          "vitalsPrompts": [],
+          "scheduleMode": "daily",
+          "daysOfWeek": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "timeRules": [
+            {
+              "time": "08:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            },
+            {
+              "time": "12:10",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            },
+            {
+              "time": "17:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            },
+            {
+              "time": "21:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            }
+          ],
+          "minIntervalHours": null
+        },
+        {
+          "id": "demo_john_metoprolol",
+          "name": "Metoprolol Tartrate Oral Tablet 25 MG (Metoprolol Tartrate)",
+          "dose": "Give 1 tablet",
+          "route": "PO",
+          "times": [
+            "12:10",
+            "20:00"
+          ],
+          "type": "scheduled",
+          "kind": "medication",
+          "instructions": "Give 1 tablet by mouth twice daily. Check blood pressure and heart rate before giving. Hold if systolic BP is less than 100 or HR is less than 55.",
+          "vitalsPrompts": [
+            "BP",
+            "HR"
+          ],
+          "scheduleMode": "daily",
+          "daysOfWeek": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "timeRules": [
+            {
+              "time": "12:10",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            },
+            {
+              "time": "20:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            }
+          ],
+          "minIntervalHours": null
+        },
+        {
+          "id": "demo_john_apap",
+          "name": "Acetaminophen Oral Tablet 500 MG (Acetaminophen)",
+          "dose": "Give 1 tablet",
+          "route": "PO",
+          "times": [],
+          "type": "prn",
+          "kind": "medication",
+          "instructions": "Give 1 tablet by mouth every 6 hours as needed for mild pain. Q6H PRN.",
+          "vitalsPrompts": [
+            "Pain"
+          ],
+          "scheduleMode": "prn",
+          "daysOfWeek": [],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "minIntervalHours": 6
+        }
+      ],
+      "profile": {
+        "admissionDate": "01/15/2026",
+        "contacts": [
+          {
+            "name": "Jane Doe",
+            "types": [
+              "Emergency Contact #1",
+              "Responsible Party"
+            ],
+            "relationship": "Spouse",
+            "phones": [
+              "555-0101"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "role": "Primary Physician",
+            "name": "Dr. Gregory House, MD",
+            "phone": "555-0110",
+            "fax": "555-0111",
+            "primary": true
+          }
+        ],
+        "pharmacies": [
+          {
+            "name": "Demo Ridge Pharmacy",
+            "primary": true,
+            "phone": "555-0150",
+            "fax": "555-0151"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "Sample General Hospital",
+            "phone": "555-0160"
+          }
+        ],
+        "funeralHomes": [],
+        "diagnoses": [
+          {
+            "code": "I10",
+            "description": "Essential hypertension",
+            "onset": "01/15/2020"
+          },
+          {
+            "code": "E78.5",
+            "description": "Hyperlipidemia",
+            "onset": "06/02/2021"
+          }
+        ],
+        "residentNo": "DEMO-101",
+        "importedAt": "2026-12-27T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "demo_henry_jekyll",
+      "sourceId": "DEMO-102",
+      "name": "Jekyll, Henry",
+      "room": "102B",
+      "unit": "South Hall",
+      "dob": "07/22/1938",
+      "allergies": "No Known Allergies",
+      "codeStatus": "CPR",
+      "notes": "Fictional demo resident. Demo address: 18 Garden Lane.",
+      "meds": [
+        {
+          "id": "demo_jekyll_donepezil",
+          "name": "Donepezil Oral Tablet 5 MG (Donepezil)",
+          "dose": "Give 1 tablet",
+          "route": "PO",
+          "times": [
+            "08:00",
+            "15:10",
+            "20:00"
+          ],
+          "type": "scheduled",
+          "kind": "medication",
+          "instructions": "Give 1 tablet by mouth at bedtime.",
+          "vitalsPrompts": [],
+          "scheduleMode": "daily",
+          "daysOfWeek": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "timeRules": [
+            {
+              "time": "08:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            },
+            {
+              "time": "15:10",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            },
+            {
+              "time": "20:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            }
+          ],
+          "minIntervalHours": null
+        },
+        {
+          "id": "demo_jekyll_weight",
+          "name": "Weekly Weight / Blood Glucose",
+          "dose": "",
+          "route": "",
+          "times": [
+            "12:10"
+          ],
+          "type": "scheduled",
+          "kind": "task",
+          "instructions": "Record weekly weight and blood glucose.",
+          "vitalsPrompts": [
+            "Weight",
+            "BG"
+          ],
+          "scheduleMode": "daily",
+          "daysOfWeek": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "timeRules": [
+            {
+              "time": "12:10",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            }
+          ],
+          "minIntervalHours": null
+        },
+        {
+          "id": "demo_jekyll_tonic",
+          "name": "Experimental Herbal Tonic \u2014 ON HOLD",
+          "dose": "Give 10 mL",
+          "route": "PO",
+          "times": [
+            "08:00",
+            "21:00"
+          ],
+          "type": "scheduled",
+          "kind": "medication",
+          "instructions": "Give 10 mL by mouth daily. ON HOLD per provider.",
+          "vitalsPrompts": [],
+          "scheduleMode": "daily",
+          "daysOfWeek": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "manualHold": true,
+          "manualHoldReason": "Provider hold \u2014 demo order",
+          "timeRules": [
+            {
+              "time": "08:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            },
+            {
+              "time": "21:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            }
+          ],
+          "minIntervalHours": null
+        }
+      ],
+      "profile": {
+        "admissionDate": "01/15/2026",
+        "contacts": [
+          {
+            "name": "Gabriel Utterson",
+            "types": [
+              "Emergency Contact #1",
+              "Responsible Party"
+            ],
+            "relationship": "Friend",
+            "phones": [
+              "555-0142"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "role": "Primary Physician",
+            "name": "Dr. Hastie Lanyon, MD",
+            "phone": "555-0143",
+            "fax": "",
+            "primary": true
+          }
+        ],
+        "pharmacies": [
+          {
+            "name": "Demo Ridge Pharmacy",
+            "primary": true,
+            "phone": "555-0150",
+            "fax": "555-0151"
+          }
+        ],
+        "hospitals": [],
+        "funeralHomes": [],
+        "diagnoses": [
+          {
+            "code": "F41.9",
+            "description": "Anxiety disorder, unspecified",
+            "onset": "04/11/2022"
+          }
+        ],
+        "residentNo": "DEMO-102",
+        "importedAt": "2026-12-27T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "demo_edward_hyde",
+      "sourceId": "DEMO-103",
+      "name": "Hyde, Edward",
+      "room": "103A",
+      "unit": "South Hall",
+      "dob": "11/03/1945",
+      "allergies": "Sulfa drugs",
+      "codeStatus": "DNR",
+      "notes": "Fictional demo resident. Demo address: 42 Lantern Street.",
+      "meds": [
+        {
+          "id": "demo_hyde_trazodone",
+          "name": "Trazodone Oral Tablet 50 MG (Trazodone)",
+          "dose": "Give 1 tablet",
+          "route": "PO",
+          "times": [
+            "20:00"
+          ],
+          "type": "scheduled",
+          "kind": "medication",
+          "instructions": "Give 1 tablet by mouth at bedtime for sleep.",
+          "vitalsPrompts": [],
+          "scheduleMode": "daily",
+          "daysOfWeek": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "timeRules": [
+            {
+              "time": "20:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            }
+          ],
+          "minIntervalHours": null
+        },
+        {
+          "id": "demo_hyde_aspirin",
+          "name": "Aspirin Oral Tablet 81 MG (Aspirin)",
+          "dose": "Give 1 tablet",
+          "route": "PO",
+          "times": [
+            "08:00"
+          ],
+          "type": "scheduled",
+          "kind": "medication",
+          "instructions": "Give 1 tablet by mouth every morning.",
+          "vitalsPrompts": [],
+          "scheduleMode": "daily",
+          "daysOfWeek": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "timeRules": [
+            {
+              "time": "08:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            }
+          ],
+          "minIntervalHours": null
+        },
+        {
+          "id": "demo_hyde_lorazepam",
+          "name": "Lorazepam Oral Tablet 0.5 MG (Lorazepam)",
+          "dose": "Give 1 tablet",
+          "route": "PO",
+          "times": [],
+          "type": "prn",
+          "kind": "medication",
+          "instructions": "Give 1 tablet by mouth every 6 hours as needed for agitation or discomfort. Q6H PRN.",
+          "vitalsPrompts": [],
+          "scheduleMode": "prn",
+          "daysOfWeek": [],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "minIntervalHours": 6
+        }
+      ],
+      "profile": {
+        "admissionDate": "01/15/2026",
+        "contacts": [
+          {
+            "name": "Richard Enfield",
+            "types": [
+              "Emergency Contact #1"
+            ],
+            "relationship": "Friend",
+            "phones": [
+              "555-0147"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "role": "Primary Physician",
+            "name": "Dr. Henry Jekyll, MD",
+            "phone": "555-0148",
+            "fax": "",
+            "primary": true
+          }
+        ],
+        "pharmacies": [
+          {
+            "name": "Demo Ridge Pharmacy",
+            "primary": true,
+            "phone": "555-0150",
+            "fax": "555-0151"
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "Sample General Hospital",
+            "phone": "555-0160"
+          }
+        ],
+        "funeralHomes": [],
+        "diagnoses": [
+          {
+            "code": "G47.00",
+            "description": "Insomnia, unspecified",
+            "onset": "09/18/2023"
+          }
+        ],
+        "residentNo": "DEMO-103",
+        "importedAt": "2026-12-27T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "demo_jane_doe",
+      "sourceId": "DEMO-104",
+      "name": "Doe, Jane",
+      "room": "104B",
+      "unit": "South Hall",
+      "dob": "05/09/1940",
+      "allergies": "Latex",
+      "codeStatus": "CPR",
+      "notes": "Fictional demo resident. Demo address: 123 Maple Ave. Morning doses are signed off so the tile shows All Done. Use Out / LOA to try Left w/ Meds or Left w/o Meds.",
+      "meds": [
+        {
+          "id": "demo_jane_levothyroxine",
+          "name": "Levothyroxine Oral Tablet 50 MCG (Levothyroxine)",
+          "dose": "Give 1 tablet",
+          "route": "PO",
+          "times": [
+            "08:00"
+          ],
+          "type": "scheduled",
+          "kind": "medication",
+          "instructions": "Give 1 tablet by mouth every morning before breakfast.",
+          "vitalsPrompts": [],
+          "scheduleMode": "daily",
+          "daysOfWeek": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "timeRules": [
+            {
+              "time": "08:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            }
+          ],
+          "minIntervalHours": null
+        },
+        {
+          "id": "demo_jane_calcium",
+          "name": "Calcium Carbonate Oral Tablet 500 MG (Calcium Carbonate)",
+          "dose": "Give 1 tablet",
+          "route": "PO",
+          "times": [
+            "12:00",
+            "20:00"
+          ],
+          "type": "scheduled",
+          "kind": "medication",
+          "instructions": "Give 1 tablet by mouth twice daily.",
+          "vitalsPrompts": [],
+          "scheduleMode": "daily",
+          "daysOfWeek": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "timeRules": [
+            {
+              "time": "12:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            },
+            {
+              "time": "20:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            }
+          ],
+          "minIntervalHours": null
+        }
+      ],
+      "profile": {
+        "admissionDate": "01/15/2026",
+        "contacts": [
+          {
+            "name": "John Doe",
+            "types": [
+              "Emergency Contact #1",
+              "Responsible Party"
+            ],
+            "relationship": "Spouse",
+            "phones": [
+              "555-0102"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "role": "Primary Physician",
+            "name": "Dr. Meredith Grey, MD",
+            "phone": "555-0112",
+            "fax": "",
+            "primary": true
+          }
+        ],
+        "pharmacies": [
+          {
+            "name": "Demo Ridge Pharmacy",
+            "primary": true,
+            "phone": "555-0150",
+            "fax": "555-0151"
+          }
+        ],
+        "hospitals": [],
+        "funeralHomes": [],
+        "diagnoses": [
+          {
+            "code": "E03.9",
+            "description": "Hypothyroidism, unspecified",
+            "onset": "02/20/2019"
+          }
+        ],
+        "residentNo": "DEMO-104",
+        "importedAt": "2026-12-27T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "demo_sherlock_holmes",
+      "sourceId": "DEMO-201",
+      "name": "Holmes, Sherlock",
+      "room": "201A",
+      "unit": "North Hall",
+      "dob": "01/06/1944",
+      "allergies": "Codeine",
+      "codeStatus": "CPR",
+      "notes": "Fictional demo resident. Demo address: 221B Baker St.",
+      "meds": [
+        {
+          "id": "demo_holmes_omeprazole",
+          "name": "Omeprazole Oral Capsule 20 MG (Omeprazole)",
+          "dose": "Give 1 capsule",
+          "route": "PO",
+          "times": [
+            "08:00",
+            "15:10"
+          ],
+          "type": "scheduled",
+          "kind": "medication",
+          "instructions": "Give 1 capsule by mouth daily before breakfast.",
+          "vitalsPrompts": [],
+          "scheduleMode": "daily",
+          "daysOfWeek": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "timeRules": [
+            {
+              "time": "08:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            },
+            {
+              "time": "15:10",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            }
+          ],
+          "minIntervalHours": null
+        },
+        {
+          "id": "demo_holmes_carvedilol",
+          "name": "Carvedilol Oral Tablet 6.25 MG (Carvedilol)",
+          "dose": "Give 1 tablet",
+          "route": "PO",
+          "times": [
+            "15:10",
+            "20:00"
+          ],
+          "type": "scheduled",
+          "kind": "medication",
+          "instructions": "Give 1 tablet by mouth twice daily. Check blood pressure and heart rate before giving.",
+          "vitalsPrompts": [
+            "BP",
+            "HR"
+          ],
+          "scheduleMode": "daily",
+          "daysOfWeek": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "timeRules": [
+            {
+              "time": "15:10",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            },
+            {
+              "time": "20:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            }
+          ],
+          "minIntervalHours": null
+        },
+        {
+          "id": "demo_holmes_apap",
+          "name": "Acetaminophen Oral Tablet 325 MG (Acetaminophen)",
+          "dose": "Give 1 tablet",
+          "route": "PO",
+          "times": [],
+          "type": "prn",
+          "kind": "medication",
+          "instructions": "Give 1 tablet by mouth every 6 hours as needed for pain. Q6H PRN.",
+          "vitalsPrompts": [
+            "Pain"
+          ],
+          "scheduleMode": "prn",
+          "daysOfWeek": [],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "minIntervalHours": 6
+        }
+      ],
+      "profile": {
+        "admissionDate": "01/15/2026",
+        "contacts": [
+          {
+            "name": "Mycroft Holmes",
+            "types": [
+              "Emergency Contact #1",
+              "Responsible Party"
+            ],
+            "relationship": "Brother",
+            "phones": [
+              "555-0199"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "role": "Primary Physician",
+            "name": "Dr. John Watson, MD",
+            "phone": "555-0198",
+            "fax": "",
+            "primary": true
+          }
+        ],
+        "pharmacies": [
+          {
+            "name": "Baker Street Pharmacy",
+            "primary": true,
+            "phone": "555-0170",
+            "fax": ""
+          }
+        ],
+        "hospitals": [
+          {
+            "name": "Sample General Hospital",
+            "phone": "555-0160"
+          }
+        ],
+        "funeralHomes": [],
+        "diagnoses": [
+          {
+            "code": "K21.9",
+            "description": "Gastro-esophageal reflux disease",
+            "onset": "08/01/2021"
+          }
+        ],
+        "residentNo": "DEMO-201",
+        "importedAt": "2026-12-27T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "demo_mary_shelley",
+      "sourceId": "DEMO-202",
+      "name": "Shelley, Mary",
+      "room": "202B",
+      "unit": "North Hall",
+      "dob": "08/30/1946",
+      "allergies": "No Known Allergies",
+      "codeStatus": "DNR",
+      "notes": "Fictional demo resident. Demo address: 45 Willow Court.",
+      "meds": [
+        {
+          "id": "demo_mary_sertraline",
+          "name": "Sertraline Oral Tablet 50 MG (Sertraline)",
+          "dose": "Give 1 tablet",
+          "route": "PO",
+          "times": [
+            "08:00",
+            "20:00"
+          ],
+          "type": "scheduled",
+          "kind": "medication",
+          "instructions": "Give 1 tablet by mouth daily.",
+          "vitalsPrompts": [],
+          "scheduleMode": "daily",
+          "daysOfWeek": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "timeRules": [
+            {
+              "time": "08:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            },
+            {
+              "time": "20:00",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            }
+          ],
+          "minIntervalHours": null
+        },
+        {
+          "id": "demo_mary_safety",
+          "name": "Safety Check / Bathroom Reminder",
+          "dose": "",
+          "route": "",
+          "times": [
+            "12:10"
+          ],
+          "type": "scheduled",
+          "kind": "task",
+          "instructions": "Complete safety check and bathroom reminder.",
+          "vitalsPrompts": [],
+          "scheduleMode": "daily",
+          "daysOfWeek": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "intervalDays": null,
+          "anchorDate": null,
+          "discontinuedAt": null,
+          "holds": [],
+          "active": true,
+          "endedOnPrintedMar": false,
+          "timeRules": [
+            {
+              "time": "12:10",
+              "scheduleMode": "daily",
+              "daysOfWeek": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              "intervalDays": null,
+              "anchorDate": null,
+              "ended": false
+            }
+          ],
+          "minIntervalHours": null
+        }
+      ],
+      "profile": {
+        "admissionDate": "01/15/2026",
+        "contacts": [
+          {
+            "name": "Percy Shelley",
+            "types": [
+              "Emergency Contact #1",
+              "Responsible Party"
+            ],
+            "relationship": "Spouse",
+            "phones": [
+              "555-0188"
+            ]
+          }
+        ],
+        "providers": [
+          {
+            "role": "Primary Physician",
+            "name": "Dr. Victor Frankenstein, MD",
+            "phone": "555-0189",
+            "fax": "",
+            "primary": true
+          }
+        ],
+        "pharmacies": [
+          {
+            "name": "Demo Ridge Pharmacy",
+            "primary": true,
+            "phone": "555-0150",
+            "fax": "555-0151"
+          }
+        ],
+        "hospitals": [],
+        "funeralHomes": [],
+        "diagnoses": [
+          {
+            "code": "M19.90",
+            "description": "Osteoarthritis, unspecified",
+            "onset": "03/03/2018"
+          }
+        ],
+        "residentNo": "DEMO-202",
+        "importedAt": "2026-12-27T00:00:00.000Z"
+      }
+    }
+  ],
+  "administrations": [
+    {
+      "id": "adm_ww5mu3yltp",
+      "residentId": "demo_john_doe",
+      "medId": "demo_john_lisinopril",
+      "scheduledDate": "2026-12-27",
+      "scheduledTime": "08:00",
+      "status": "Given",
+      "adminDate": "2026-12-27",
+      "adminTime": "08:00",
+      "nurseInitials": "JD",
+      "nurseName": "Demo Nurse",
+      "vitals": {},
+      "notes": "",
+      "createdAt": "2026-12-27T18:10:19.261Z",
+      "updatedAt": "2026-12-27T18:10:19.261Z",
+      "audit": []
+    },
+    {
+      "id": "adm_elplb1yltp",
+      "residentId": "demo_henry_jekyll",
+      "medId": "demo_jekyll_donepezil",
+      "scheduledDate": "2026-12-27",
+      "scheduledTime": "08:00",
+      "status": "Given",
+      "adminDate": "2026-12-27",
+      "adminTime": "08:00",
+      "nurseInitials": "HJ",
+      "nurseName": "Demo Nurse",
+      "vitals": {},
+      "notes": "",
+      "createdAt": "2026-12-27T18:10:19.261Z",
+      "updatedAt": "2026-12-27T18:10:19.261Z",
+      "audit": []
+    },
+    {
+      "id": "adm_y7it09yltp",
+      "residentId": "demo_edward_hyde",
+      "medId": "demo_hyde_aspirin",
+      "scheduledDate": "2026-12-27",
+      "scheduledTime": "08:00",
+      "status": "Given",
+      "adminDate": "2026-12-27",
+      "adminTime": "08:00",
+      "nurseInitials": "EH",
+      "nurseName": "Demo Nurse",
+      "vitals": {},
+      "notes": "Morning dose",
+      "createdAt": "2026-12-27T18:10:19.261Z",
+      "updatedAt": "2026-12-27T18:10:19.261Z",
+      "audit": []
+    },
+    {
+      "id": "adm_celfkgyltp",
+      "residentId": "demo_edward_hyde",
+      "medId": "demo_hyde_lorazepam",
+      "scheduledDate": "2026-12-27",
+      "scheduledTime": "PRN",
+      "status": "PRN Given",
+      "adminDate": "2026-12-27",
+      "adminTime": "11:45",
+      "nurseInitials": "MK",
+      "nurseName": "Demo Nurse",
+      "vitals": {
+        "pain": "4"
+      },
+      "notes": "Given for agitation",
+      "createdAt": "2026-12-27T18:10:19.261Z",
+      "updatedAt": "2026-12-27T18:10:19.261Z",
+      "audit": []
+    },
+    {
+      "id": "adm_5b37c4yltp",
+      "residentId": "demo_edward_hyde",
+      "medId": "demo_hyde_trazodone",
+      "scheduledDate": "2026-12-26",
+      "scheduledTime": "20:00",
+      "status": "Given",
+      "adminDate": "2026-12-26",
+      "adminTime": "20:10",
+      "nurseInitials": "DN",
+      "nurseName": "Demo Nurse",
+      "vitals": {},
+      "notes": "Prior evening demo sign-off",
+      "createdAt": "2026-12-27T18:10:19.261Z",
+      "updatedAt": "2026-12-27T18:10:19.261Z",
+      "audit": []
+    },
+    {
+      "id": "adm_vvhqm9yltp",
+      "residentId": "demo_jane_doe",
+      "medId": "demo_jane_levothyroxine",
+      "scheduledDate": "2026-12-27",
+      "scheduledTime": "08:00",
+      "status": "Given",
+      "adminDate": "2026-12-27",
+      "adminTime": "08:00",
+      "nurseInitials": "JD",
+      "nurseName": "Demo Nurse",
+      "vitals": {},
+      "notes": "Demo sign-off",
+      "createdAt": "2026-12-27T18:10:19.261Z",
+      "updatedAt": "2026-12-27T18:10:19.261Z",
+      "audit": []
+    },
+    {
+      "id": "adm_oqrzd1yltp",
+      "residentId": "demo_jane_doe",
+      "medId": "demo_jane_calcium",
+      "scheduledDate": "2026-12-27",
+      "scheduledTime": "12:00",
+      "status": "Given",
+      "adminDate": "2026-12-27",
+      "adminTime": "12:00",
+      "nurseInitials": "JD",
+      "nurseName": "Demo Nurse",
+      "vitals": {},
+      "notes": "Demo sign-off",
+      "createdAt": "2026-12-27T18:10:19.261Z",
+      "updatedAt": "2026-12-27T18:10:19.261Z",
+      "audit": []
+    },
+    {
+      "id": "adm_bry75yyltp",
+      "residentId": "demo_jane_doe",
+      "medId": "demo_jane_calcium",
+      "scheduledDate": "2026-12-27",
+      "scheduledTime": "20:00",
+      "status": "Given",
+      "adminDate": "2026-12-27",
+      "adminTime": "20:00",
+      "nurseInitials": "JD",
+      "nurseName": "Demo Nurse",
+      "vitals": {},
+      "notes": "Demo sign-off",
+      "createdAt": "2026-12-27T18:10:19.261Z",
+      "updatedAt": "2026-12-27T18:10:19.261Z",
+      "audit": []
+    },
+    {
+      "id": "adm_2rxqeeyltp",
+      "residentId": "demo_sherlock_holmes",
+      "medId": "demo_holmes_omeprazole",
+      "scheduledDate": "2026-12-27",
+      "scheduledTime": "08:00",
+      "status": "Given",
+      "adminDate": "2026-12-27",
+      "adminTime": "08:00",
+      "nurseInitials": "SH",
+      "nurseName": "Demo Nurse",
+      "vitals": {},
+      "notes": "",
+      "createdAt": "2026-12-27T18:10:19.261Z",
+      "updatedAt": "2026-12-27T18:10:19.261Z",
+      "audit": []
+    },
+    {
+      "id": "adm_2sumouyltp",
+      "residentId": "demo_mary_shelley",
+      "medId": "demo_mary_sertraline",
+      "scheduledDate": "2026-12-27",
+      "scheduledTime": "08:00",
+      "status": "Given",
+      "adminDate": "2026-12-27",
+      "adminTime": "08:00",
+      "nurseInitials": "MS",
+      "nurseName": "Demo Nurse",
+      "vitals": {},
+      "notes": "",
+      "createdAt": "2026-12-27T18:10:19.261Z",
+      "updatedAt": "2026-12-27T18:10:19.261Z",
+      "audit": []
+    }
+  ],
+  "vitalsLogs": [
+    {
+      "id": "vit_6du5eyyltp",
+      "residentId": "demo_edward_hyde",
+      "date": "2026-12-27",
+      "time": "11:45",
+      "nurseInitials": "MK",
+      "vitals": {
+        "sys": "128",
+        "dia": "76",
+        "hr": "72",
+        "temp": "98.4",
+        "resp": "16",
+        "spo2": "97"
+      },
+      "notes": "Demo vitals",
+      "createdAt": "2026-12-27T18:10:19.261Z",
+      "audit": []
+    },
+    {
+      "id": "vit_jm8c2pyltp",
+      "residentId": "demo_edward_hyde",
+      "date": "2026-12-26",
+      "time": "20:15",
+      "nurseInitials": "DN",
+      "vitals": {
+        "sys": "132",
+        "dia": "78",
+        "hr": "74",
+        "temp": "98.1"
+      },
+      "notes": "Demo vitals from prior evening",
+      "createdAt": "2026-12-27T18:10:19.261Z",
+      "audit": []
+    }
+  ],
+  "lastBackupAt": "2026-12-27T18:11:14.222Z",
+  "demo": true,
+  "source": "fictional-demo"
+}

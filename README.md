@@ -1,0 +1,123 @@
+# Local eMAR Downtime
+
+A 100% offline, single-file HTML medication administration record for assisted living and long-term care facilities during EHR downtime. It runs in Chrome, including Chromebooks, with no cloud service and no external network requests.
+
+This repository is a public demo. It contains **fictional residents only** (John Doe, Henry Jekyll, Edward Hyde, Jane Doe, Sherlock Holmes, and Mary Shelley). Do not commit real resident PDFs, backups, or exports.
+
+## Screenshots
+
+Med Pass board with the six fictional demo residents:
+
+![Med Pass demo board](docs/med-pass-demo.png)
+
+Resident profile and emergency contacts, opened by clicking the resident name during Med Pass:
+
+![Resident profile demo](docs/resident-profile-demo.png)
+
+## What is included
+
+| Path | Purpose |
+| --- | --- |
+| `local-emar.html` | Standalone offline eMAR. Demo data loads on first open. |
+| `sample-demo-data.json` | JSON backup of the six fictional residents. |
+| `Start-Local-eMAR.bat` / `Start-Local-eMAR.ps1` | Windows loopback launcher with atomic saves and 7-day rolling snapshots. |
+| `ocr/` | PDF-to-OCR converter and parser for scanned MAR or profile PDFs. |
+| `server-sync/` | Hourly folder/share import and LAN-only hosting. |
+| `docs/` | Screenshots of the demo. |
+
+## Standalone mode
+
+1. Download or clone this repository.
+2. Open `local-emar.html` in Chrome, or double-click `Start-Local-eMAR.bat` on Windows.
+3. Skip or finish the Quick Tour.
+4. The Med Pass board shows the six fictional residents on first open, when this demo's browser storage is empty.
+
+Demo storage uses the prefix `local-emar-demo-v1` (`local-emar-demo-v1`, `local-emar-demo-v1-backup`, `local-emar-demo-v1-preimport`). Testing this file on a Chromebook that already has a live facility copy does not read or overwrite the live `local-emar-v1` data.
+
+Scheduled demo times are placed relative to the clock when the demo is first created, so Due Now, Upcoming, Vitals / Weights Only, and All Done tiles are visible whenever the demo is opened. `sample-demo-data.json` is a snapshot of that demo and can be restored from **Reports & Backup**.
+
+### Demo residents
+
+- **Doe, John** — Room 101A, South Hall. AM/PM/HS lisinopril, metoprolol with BP/HR, and acetaminophen 500 mg every 6 hours PRN. Allergy: Penicillin. Emergency contact: Jane Doe, 555-0101. Provider: Dr. Gregory House, MD.
+- **Jekyll, Henry** — Room 102B, South Hall. Scheduled medication, a weekly weight / blood glucose task (purple tile), and Experimental Herbal Tonic marked ON HOLD. Contact: Gabriel Utterson, 555-0142. Provider: Dr. Hastie Lanyon, MD.
+- **Hyde, Edward** — Room 103A, South Hall. Evening medication, PRN comfort/agitation medication, and sample sign-offs and vitals in Recent Vitals & Sign-Off History. Contact: Richard Enfield, 555-0147. Provider: Dr. Henry Jekyll, MD.
+- **Doe, Jane** — Room 104B, South Hall. Scheduled doses already signed off, so the tile is white / All Done. Use **Out / LOA** to try Left w/ Meds or Left w/o Meds. Contact: John Doe, 555-0102. Provider: Dr. Meredith Grey, MD.
+- **Holmes, Sherlock** — Room 201A, North Hall. Scheduled medication, a vitals-required order, and a PRN. Contact: Mycroft Holmes, 555-0199. Provider: Dr. John Watson, MD.
+- **Shelley, Mary** — Room 202B, North Hall. Scheduled medication plus a safety check / bathroom reminder. That reminder stays a standard Due Now tile, not purple. Contact: Percy Shelley, 555-0188. Provider: Dr. Victor Frankenstein, MD.
+
+Phone numbers use the fictional 555-01xx range. Addresses in resident notes are fictional.
+
+### Supervisor PIN
+
+The default demo Supervisor / Admin PIN is **0911**. It is required to add, edit, hold, or delete a medication, and to set the emergency go-live start time. Routine sign-offs do not require the PIN.
+
+### Loading real MAR PDFs or a JSON backup
+
+- **Import** accepts PointClickCare MAR PDFs, CSV, or pasted text. Importing replaces or merges orders after review.
+- **Import Resident Profile PDF(s)** matches profile sheets to residents already loaded and updates profile fields only.
+- **Reports & Backup** can restore `sample-demo-data.json` or another JSON backup.
+- **Residents → Load Demo Data** reloads the six fictional residents.
+- **Clear All Data** clears this demo's local storage. The demo does not reload automatically after a clear, because the empty saved state is kept. Use Load Demo Data to bring the fictional residents back.
+
+Click a resident name during Med Pass, or **Profile / Contacts**, to open emergency contacts, providers, allergies, code status, and diagnoses.
+
+## PDF-to-OCR pipeline
+
+`ocr/pdf_to_ocr.py` detects whether a PDF already has selectable text or is a scanned image. Scanned pages are converted to a searchable PDF with `ocrmypdf` when available, otherwise `pdftoppm` + `tesseract`. It then parses MAR orders, administration sign-offs (codes, initials, dates, and times), and resident profile contacts/providers into local eMAR JSON.
+
+Windows users can drag PDFs onto `ocr/Convert-PDFs-To-OCR.bat`.
+
+```bash
+cd ocr
+python3 pdf_to_ocr.py --check-deps
+python3 pdf_to_ocr.py --demo-test
+python3 pdf_to_ocr.py samples/sample-scanned-admin-sheet.pdf --out-dir ocr-output
+```
+
+`ocr/samples/sample-scanned-admin-sheet.pdf` is a made-up image-only MAR for fictional resident Doe, John, Room 101A. It has no embedded text layer, so it requires OCR.
+
+Install helpers:
+
+- `ocr/Install-Dependencies.ps1` uses winget for Python, Tesseract OCR, and Poppler, then pip for the optional packages in `ocr/requirements.txt`.
+- OCR programs are not committed as binaries.
+
+## Hourly server sync and LAN-only hosting
+
+`server-sync/sync-emar-backup.ps1` reads `server-sync/config.json` (copy `config.example.json`), pulls `.zip` and `.pdf` exports from a local folder or network share such as `\\server\share\emarbackup`, and calls `../ocr/pdf_to_ocr.py` when OCR or parsing is needed. Writes are atomic. Timestamped backups older than 7 days are removed. Existing sign-offs for the same resident, medication, date, and time are kept, so a later import does not replace a downtime sign-off already stored in the output JSON.
+
+1. Copy `server-sync/config.example.json` to `server-sync/config.json` and set `sourcePath`.
+2. Run `server-sync/Install-Hourly-Task.ps1` to register the hourly Windows task.
+3. Run `server-sync/Uninstall-Hourly-Task.ps1` to remove it.
+
+LAN-only hosting:
+
+```bash
+python3 server-sync/serve-lan.py --port 8765
+```
+
+or `server-sync/serve-lan.ps1`.
+
+The server binds only to private RFC1918 addresses (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) and loopback. It refuses a public bind address and does not bind `0.0.0.0`. It serves `local-emar.html` and the same `/api/load` and `/api/save` endpoints used by the Windows launcher, with atomic JSON saves and 7-day rolling backups.
+
+## Key features
+
+- Resident tiles colored Late/Overdue (red), Due Now (amber), Vitals / Weights Only (purple), Upcoming (blue), and All Done (white).
+- 12-hour shift filter (Day 6a–6p, Night 6p–6a) with carryover of unsigned prior-shift passes.
+- Sign-off codes: Given, Held, Refused, Left w/ Meds, Left w/o Meds.
+- Vitals prompts only on orders that require them.
+- ON HOLD orders cannot be signed off.
+- PRN duplicate warnings use the interval written on the order, plus a 1-hour PRN follow-up.
+- Resident Out / LOA with optional bulk Left w/ Meds or Left w/o Meds.
+- Offline MAR PDF and ZIP export, CSV export, and JSON backup/restore.
+- Nurse Quick Tour / Help.
+
+## Privacy, HIPAA, and clinical disclaimer
+
+- The HTML app makes no external network requests. Data stays in the browser's local storage, or in local JSON files written by the launcher or LAN server.
+- The sample residents, contacts, providers, and scanned administration sheet in this repository are fictional.
+- Do not upload real resident documents to a public repository.
+- This software is an emergency downtime aid. It does not replace the facility EHR, clinical judgment, or required documentation procedures. Verify imported orders and sign-offs before relying on them during an outage.
+
+## License
+
+MIT License. See [LICENSE](LICENSE).
