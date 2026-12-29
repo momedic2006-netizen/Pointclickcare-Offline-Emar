@@ -62,77 +62,19 @@ if (-not $parsedFiles.Count) {
   exit 1
 }
 
-function Read-Json([string]$path) {
-  if (-not (Test-Path -LiteralPath $path)) { return $null }
-  try { return (Get-Content -LiteralPath $path -Raw | ConvertFrom-Json) } catch { return $null }
+# Re-read and merge under the same lock the LAN server uses. A browser save that
+# landed while OCR was running is kept, and an existing slot sign-off wins.
+$mergeScript = Join-Path $root "emar_merge.py"
+if (-not (Test-Path -LiteralPath $mergeScript)) {
+  Write-Host "Merge helper was not found: $mergeScript"
+  exit 1
 }
-
-$merged = Read-Json $outputJson
-if (-not $merged) {
-  $merged = [pscustomobject]@{
-    app = "local-emar"
-    version = 1
-    settings = @{ dueBeforeMinutes = 60; lateAfterMinutes = 60; audioEnabled = $false }
-    activeNurse = @{ name = ""; initials = "" }
-    residents = @()
-    administrations = @()
-    vitalsLogs = @()
-  }
+$importArgs = @($mergeScript, "import", "--data", $outputJson, "--backup-dir", $backupDir) + @($parsedFiles | ForEach-Object { $_.FullName })
+& $python @importArgs
+if ($LASTEXITCODE -ne 0) {
+  Write-Host "Merge into $outputJson failed."
+  exit $LASTEXITCODE
 }
-if (-not $merged.residents) { $merged | Add-Member -NotePropertyName residents -NotePropertyValue @() -Force }
-if (-not $merged.administrations) { $merged | Add-Member -NotePropertyName administrations -NotePropertyValue @() -Force }
-
-foreach ($parsedFile in $parsedFiles) {
-  $incoming = Read-Json $parsedFile.FullName
-  if (-not $incoming -or -not $incoming.residents) { continue }
-  foreach ($res in @($incoming.residents)) {
-    $match = @($merged.residents) | Where-Object {
-      ($res.sourceId -and $_.sourceId -eq $res.sourceId) -or ($_.name -eq $res.name -and $_.room -eq $res.room)
-    } | Select-Object -First 1
-    if (-not $match) {
-      $merged.residents = @($merged.residents) + @($res)
-      continue
-    }
-    if ($res.allergies) { $match.allergies = $res.allergies }
-    if ($res.dob) { $match.dob = $res.dob }
-    if ($res.codeStatus) { $match.codeStatus = $res.codeStatus }
-    if ($res.unit) { $match.unit = $res.unit }
-    if ($res.profile) { $match.profile = $res.profile }
-    foreach ($med in @($res.meds)) {
-      $exists = @($match.meds) | Where-Object { $_.name -eq $med.name -and $_.type -eq $med.type } | Select-Object -First 1
-      if (-not $exists) { $match.meds = @($match.meds) + @($med) }
-    }
-  }
-  foreach ($adm in @($incoming.administrations)) {
-    $same = @($merged.administrations) | Where-Object {
-      $_.residentId -eq $adm.residentId -and $_.medId -eq $adm.medId -and $_.scheduledDate -eq $adm.scheduledDate -and $_.scheduledTime -eq $adm.scheduledTime
-    } | Select-Object -First 1
-    if ($same) {
-      # Keep an existing local downtime sign-off for the same slot.
-      continue
-    }
-    $merged.administrations = @($merged.administrations) + @($adm)
-  }
-}
-
-function Write-Atomic([string]$path, [string]$text) {
-  $dir = Split-Path -Parent $path
-  if ($dir -and -not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
-  $tmp = $path + ".tmp"
-  $utf8 = New-Object System.Text.UTF8Encoding $false
-  [System.IO.File]::WriteAllText($tmp, $text, $utf8)
-  if (Test-Path -LiteralPath $path) {
-    [System.IO.File]::Replace($tmp, $path, $null)
-  } else {
-    [System.IO.File]::Move($tmp, $path)
-  }
-}
-
-$json = $merged | ConvertTo-Json -Depth 20
-Write-Atomic $outputJson $json
-$stamp = Get-Date -Format "yyyy-MM-dd-HH-mm-ss"
-$snap = Join-Path $backupDir ("emar-backup-" + $stamp + ".json")
-Write-Atomic $snap $json
 
 $cutoff = (Get-Date).AddDays(-1 * $retentionDays)
 Get-ChildItem -LiteralPath $backupDir -File -Filter "emar-backup-*.json" | Where-Object { $_.LastWriteTime -lt $cutoff } | ForEach-Object {

@@ -36,39 +36,32 @@ function Read-ValidJson([string]$path) {
   }
 }
 
+function Find-Python() {
+  foreach ($name in @("py", "python", "python3")) {
+    $cmd = Get-Command $name -ErrorAction SilentlyContinue
+    if ($cmd) { return $cmd.Source }
+  }
+  return $null
+}
+
 function Save-Redundant([string]$body) {
-  Write-Atomic $dataPath $body
-  Write-Atomic $backupPath $body
-  if (-not (Test-Path -LiteralPath $snapshotDir)) {
-    New-Item -ItemType Directory -Path $snapshotDir | Out-Null
-  }
-  $now = Get-Date
-  $stamp = $now.ToString("yyyy-MM-dd-HH-mm-ss")
-  $snap = Join-Path $snapshotDir ("emar-backup-" + $stamp + ".json")
-  $n = 0
-  while (Test-Path -LiteralPath $snap) {
-    $n++
-    $snap = Join-Path $snapshotDir ("emar-backup-" + $stamp + "-" + $now.ToString("fff") + "-" + $n + ".json")
-  }
-  Write-Atomic $snap $body
-  $cutoff = (Get-Date).AddDays(-7)
-  $pattern = '^emar-backup-(\d{4})-(\d{2})-(\d{2})-(\d{2})-(\d{2})-(\d{2})(?:.*)?\.json$'
-  $newName = [System.IO.Path]::GetFileName($snap)
-  Get-ChildItem -LiteralPath $snapshotDir -File | ForEach-Object {
-    if ($_.Name -eq $newName) { return }
-    $match = [regex]::Match($_.Name, $pattern)
-    if (-not $match.Success) { return }
-    $parsed = $null
+  $null = $body | ConvertFrom-Json
+  $mergeScript = Join-Path $root "server-sync\emar_merge.py"
+  $python = Find-Python
+  if ($python -and (Test-Path -LiteralPath $mergeScript)) {
+    $tmp = Join-Path $env:TEMP ("emar-save-" + [guid]::NewGuid().ToString() + ".json")
+    $utf8 = New-Object System.Text.UTF8Encoding $false
+    [System.IO.File]::WriteAllText($tmp, $body, $utf8)
     try {
-      $parsed = Get-Date -Year ([int]$match.Groups[1].Value) -Month ([int]$match.Groups[2].Value) -Day ([int]$match.Groups[3].Value) -Hour ([int]$match.Groups[4].Value) -Minute ([int]$match.Groups[5].Value) -Second ([int]$match.Groups[6].Value)
-    } catch {
-      $parsed = $_.LastWriteTime
-    }
-    if ($null -eq $parsed) { $parsed = $_.LastWriteTime }
-    if ($parsed -lt $cutoff) {
-      Remove-Item -LiteralPath $_.FullName -Force
+      $merged = & $python $mergeScript save --data $dataPath --incoming $tmp
+      if ($LASTEXITCODE -ne 0) { throw "Merge save failed." }
+      return ($merged | Out-String)
+    } finally {
+      if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Force }
     }
   }
+  # Python is required for merge-safe saves. Refuse a blind overwrite.
+  throw "Python was not found. Install Python so local saves can merge with emar-data.json."
 }
 
 function Read-NewestSnapshot() {
@@ -138,8 +131,9 @@ while ($listener.IsListening) {
       $body = $reader.ReadToEnd()
       $reader.Close()
       $null = $body | ConvertFrom-Json
-      Save-Redundant $body
-      $bytes = [System.Text.Encoding]::UTF8.GetBytes('{"ok":true}')
+      $mergedText = Save-Redundant $body
+      if ([string]::IsNullOrWhiteSpace($mergedText)) { $mergedText = '{"ok":true}' }
+      $bytes = [System.Text.Encoding]::UTF8.GetBytes($mergedText)
       $res.ContentType = "application/json; charset=utf-8"
       $res.StatusCode = 200
       $res.OutputStream.Write($bytes, 0, $bytes.Length)

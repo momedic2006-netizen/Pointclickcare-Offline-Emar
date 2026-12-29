@@ -6,6 +6,41 @@ A 100% offline, single-file HTML medication administration record for assisted l
 
 This repository is a public demo. It contains **fictional residents only** (John Doe, Henry Jekyll, Edward Hyde, Jane Doe, Sherlock Holmes, and Mary Shelley). Do not commit real resident PDFs, backups, or exports.
 
+## What's new in v1.0.1
+
+v1.0.0 could lose medication sign-offs when more than one computer, or the hourly backup import, was using the same chart. Chromebooks on the facility Wi-Fi also often saved only in that Chromebook's browser, so the host computer never saw the work.
+
+**What was broken**
+
+- If a Med Pass page was left open, it loaded the chart only when it first opened. Later auto-saves sent that old copy back to the host and could wipe sign-offs or residents that the hourly PointClickCare backup sync, or another device, had added in the meantime.
+- Server saving turned on only when the address was `localhost` or `127.0.0.1`. A Chromebook that opened `http://192.168.x.x:8765/` stayed in browser-only mode. Sign-offs looked saved on that Chromebook, but they were not written to `emar-data.json` on the host.
+
+**What works now**
+
+- Any device that opens the page from the LAN server, including a Chromebook at a private address such as `http://192.168.1.20:8765/`, saves to the host chart.
+- Open pages check the host chart about every 15 seconds and pick up residents, medications, and sign-offs added by the hourly sync or by another device. Staff do not need to refresh.
+- Saves from the LAN server, the Windows launcher, and the hourly sync are merged together. Two Chromebooks can sign off different residents at the same time and both sign-offs stay. A later save cannot erase a resident the hourly import just added. If a dose is already signed off for the same resident, medication, date, and time, that existing sign-off is kept and is not duplicated.
+
+**If the server goes down**
+
+The Chromebook keeps charting in this demo's browser storage. When the LAN server is started again, those offline sign-offs are merged back onto the host chart. Earlier sign-offs stay.
+
+Standalone use (opening `local-emar.html` as a file, with no LAN server) is unchanged and still stays in the browser unless a JSON file is linked.
+
+The app is still 100% offline. The LAN server still listens only on private facility addresses and still refuses a public bind. There is still no cloud service and no telemetry.
+
+### Short LAN test for facility staff
+
+Use the fictional demo residents only.
+
+1. On the host computer, start the LAN server: `python3 server-sync/serve-lan.py --port 8765`, or run `server-sync/serve-lan.ps1` on Windows. Write down the printed address, for example `http://192.168.1.20:8765/`.
+2. On a Chromebook on the same Wi-Fi, open that address. Do not use `localhost`. Sign off a demo dose, such as a Due Now medication for John Doe.
+3. On the host computer, open `emar-data.json` (or reload the same LAN page on the host) and confirm that sign-off is there.
+4. Open the same LAN address on a second Chromebook. Sign off a different demo resident on each Chromebook at about the same time. Both sign-offs should remain on the host.
+5. Stop the server on the host. On a Chromebook, sign off another demo dose. The page should keep working from that Chromebook. Start the server again. Within a short time the offline sign-off should appear in `emar-data.json`, and the earlier sign-offs should still be there.
+
+A longer technical checklist is under **How LAN sync and merging work**. Change history is in [CHANGELOG.md](CHANGELOG.md).
+
 ## Screenshots
 
 Med Pass board with the six fictional demo residents:
@@ -24,7 +59,9 @@ Resident profile and emergency contacts, opened by clicking the resident name du
 | `sample-demo-data.json` | JSON backup of the six fictional residents. |
 | `Start-Local-eMAR.bat` / `Start-Local-eMAR.ps1` | Windows loopback launcher with atomic saves and 7-day rolling snapshots. |
 | `ocr/` | PDF-to-OCR converter and parser for scanned MAR or profile PDFs. |
-| `server-sync/` | Hourly folder/share import and LAN-only hosting. |
+| `server-sync/` | Hourly folder/share import, LAN-only hosting, and the shared chart-merge helper. |
+| `tests/test_sync_and_lan.py` | Automated checks for LAN saving, merge, and offline catch-up. |
+| `CHANGELOG.md` | What changed in each release. |
 | `docs/` | Screenshots of the demo. |
 
 ## Standalone mode
@@ -100,6 +137,44 @@ python3 server-sync/serve-lan.py --port 8765
 or `server-sync/serve-lan.ps1`.
 
 The server binds only to private RFC1918 addresses (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) and loopback. It refuses a public bind address and does not bind `0.0.0.0`. It serves `local-emar.html` and the same `/api/load` and `/api/save` endpoints used by the Windows launcher, with atomic JSON saves and 7-day rolling backups.
+
+## How LAN sync and merging work
+
+Any device that opens the page from the LAN server, including a Chromebook at `http://192.168.x.x:8765/`, uses server mode. The page no longer requires `localhost` or `127.0.0.1`. The HTML app still makes no external network requests: it talks only to the same origin that served it.
+
+Open pages poll `/api/load` about every 15 seconds and merge the server file into the in-memory chart. A nurse does not need to refresh to see residents, medications, or PointClickCare administrations added by the hourly import or by another device.
+
+Every `/api/save` merges the posted chart with the current `emar-data.json` under a file lock. The hourly sync uses that same lock and merge helper (`server-sync/emar_merge.py`). A stale browser tab cannot overwrite records another writer added.
+
+Merge rules:
+
+- Residents and medications are unioned by id, then by PointClickCare `sourceId`, then by name and room. A stale save cannot delete a resident the hourly import just added.
+- Administrations are unioned. Two Chromebooks signing off different residents at the same time both keep their sign-offs.
+- A scheduled slot is resident + medication + date + time. If a sign-off is already recorded for that slot, it wins and a second copy is not created. This is the same rule the hourly sync uses for downtime sign-offs versus later PCC administrations.
+- The same administration id may be updated when a nurse edits that sign-off and the incoming `updatedAt` is newer.
+- PRN doses are kept by administration id, so separate PRN sign-offs are not collapsed into one slot.
+- Each successful save or import increments `syncRevision`. A writer that loaded an older revision is treated as stale: existing server fields win conflicts, and the stale writer's new sign-offs are still added.
+
+If the LAN server is unreachable, the device keeps charting in this demo's browser storage (`local-emar-demo-v1`). When the server returns, the page merges local sign-offs back to `emar-data.json` and does not drop either side.
+
+Standalone `file://` use is unchanged and still stays in the browser unless a JSON file is linked.
+
+### Test on a real facility LAN
+
+1. On the host computer, run `python3 server-sync/serve-lan.py --port 8765` or `server-sync/serve-lan.ps1`.
+2. Confirm the printed URLs are private addresses only, such as `http://192.168.1.20:8765/`. The process must not be reachable from the public internet, and the host firewall should allow the port only on the facility LAN.
+3. On a Chromebook, open one of those LAN URLs, not `localhost`. Sign off a demo dose and confirm `emar-data.json` on the host updates.
+4. Leave that page open. Run a sync or copy a newer `emar-data.json` with an extra fictional resident. Within about 15 seconds the open page should show the new resident. Sign off another dose and confirm the imported resident is still in the file.
+5. Open the same LAN URL on a second Chromebook. Sign off different residents on each device at the same time. Both sign-offs should remain in `emar-data.json`.
+6. Disconnect the host or stop the server, sign off a dose on the Chromebook, then start the server again. The offline sign-off should reappear in `emar-data.json` without removing earlier sign-offs.
+
+Automated checks:
+
+```bash
+python3 tests/test_sync_and_lan.py
+```
+
+The browser cases need Google Chrome and Playwright. They open the page at a non-localhost private address, simulate an import while the page stays open, and confirm an offline sign-off syncs back.
 
 ## Key features
 

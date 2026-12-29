@@ -330,7 +330,7 @@ button.profilelink:hover,.focussticky button.profilelink:hover{text-decoration:u
     </div>
     <div class="panel">
       <h2>Auto-Save to JSON File</h2>
-      <p class="small">Link a JSON file so every change is written back to that file. A single file updates in place. Pick Timestamped Backup Folder to write a new emar-backup-YYYY-MM-DD-HH-mm-ss.json on every save. That folder automatically keeps 7 days of backups and removes older timestamped backup files. If this page was opened with Start-Local-eMAR, it saves to emar-data.json beside the launcher automatically.</p>
+      <p class="small">Link a JSON file so every change is written back to that file. A single file updates in place. Pick Timestamped Backup Folder to write a new emar-backup-YYYY-MM-DD-HH-mm-ss.json on every save. That folder automatically keeps 7 days of backups and removes older timestamped backup files. If this page was opened from Start-Local-eMAR or the LAN server, it saves to emar-data.json automatically. Any device on the facility LAN can use the LAN server address. Saves merge with the server file so hourly imports and other devices are not overwritten. If the server is unreachable, this device keeps working from browser storage and syncs when the server returns.</p>
       <div class="row">
         <button id="autoSaveOpen2" class="primary">Open existing JSON and auto-save</button>
         <button id="autoSaveNew">Create JSON file and auto-save</button>
@@ -1174,6 +1174,7 @@ button.profilelink:hover,.focussticky button.profilelink:hover{text-decoration:u
 const STORE_KEY = "local-emar-demo-v1";
 const BACKUP_KEY = "local-emar-demo-v1-backup";
 const PREIMPORT_KEY = "local-emar-demo-v1-preimport";
+const SERVER_MODE_KEY = "local-emar-demo-v1-server";
 const STATUSES = ["Given", "Held", "Refused", "Late", "Not Available", "PRN Given", "left_with_meds", "left_without_meds"];
 const GIVEN = new Set(["Given", "Late", "PRN Given"]);
 const VITAL_FIELDS = [
@@ -1293,6 +1294,135 @@ function saveState() {
   localStorage.setItem(STORE_KEY, json);
   try { localStorage.setItem(BACKUP_KEY, json); } catch (e) {}
   scheduleDiskSave();
+}
+function adminStamp(admin) {
+  return String((admin && (admin.updatedAt || admin.createdAt)) || "");
+}
+function adminSlotKey(admin) {
+  if (!admin) return "";
+  const time = String(admin.scheduledTime || "");
+  if (!time || time === "PRN") return "";
+  return [admin.residentId || "", admin.medId || "", admin.scheduledDate || "", time].join("|");
+}
+function matchResident(list, incoming) {
+  if (!incoming) return null;
+  if (incoming.id) {
+    const byId = list.find((r) => r.id === incoming.id);
+    if (byId) return byId;
+  }
+  if (incoming.sourceId) {
+    const bySource = list.find((r) => r.sourceId && r.sourceId === incoming.sourceId);
+    if (bySource) return bySource;
+  }
+  if (incoming.name) {
+    return list.find((r) => r.name === incoming.name && r.room === incoming.room) || null;
+  }
+  return null;
+}
+function matchMed(list, incoming) {
+  if (!incoming) return null;
+  if (incoming.id) {
+    const byId = list.find((m) => m.id === incoming.id);
+    if (byId) return byId;
+  }
+  return list.find((m) => m.name === incoming.name && m.type === incoming.type) || null;
+}
+function mergeAdministrations(current, incoming) {
+  const merged = (current || []).map((a) => Object.assign({}, a));
+  const byId = {};
+  const bySlot = {};
+  merged.forEach((admin, idx) => {
+    if (admin.id) byId[admin.id] = idx;
+    const slot = adminSlotKey(admin);
+    if (slot && bySlot[slot] == null && !admin.voided) bySlot[slot] = idx;
+  });
+  (incoming || []).forEach((raw) => {
+    const admin = Object.assign({}, raw);
+    if (admin.id && byId[admin.id] != null) {
+      const idx = byId[admin.id];
+      if (adminStamp(admin) > adminStamp(merged[idx])) merged[idx] = admin;
+      return;
+    }
+    const slot = adminSlotKey(admin);
+    if (slot && bySlot[slot] != null) return;
+    merged.push(admin);
+    const idx = merged.length - 1;
+    if (admin.id) byId[admin.id] = idx;
+    if (slot && !admin.voided) bySlot[slot] = idx;
+  });
+  return merged;
+}
+function mergeVitals(current, incoming) {
+  const merged = (current || []).map((v) => Object.assign({}, v));
+  const byId = {};
+  merged.forEach((vital, idx) => { if (vital.id) byId[vital.id] = idx; });
+  (incoming || []).forEach((raw) => {
+    const vital = Object.assign({}, raw);
+    if (vital.id && byId[vital.id] != null) {
+      const idx = byId[vital.id];
+      if (adminStamp(vital) > adminStamp(merged[idx])) merged[idx] = vital;
+      return;
+    }
+    const dup = merged.some((v) => v.residentId === vital.residentId && v.date === vital.date && v.time === vital.time && v.nurseInitials === vital.nurseInitials);
+    if (!dup) merged.push(vital);
+  });
+  return merged;
+}
+function mergeEmarStates(current, incoming) {
+  const base = normalizeState(current || blankState());
+  const extra = normalizeState(incoming || blankState());
+  const residents = (base.residents || []).map((r) => Object.assign({}, r, { meds: (r.meds || []).map((m) => Object.assign({}, m)) }));
+  const idMap = {};
+  const medMap = {};
+  (extra.residents || []).forEach((incomingRes) => {
+    const match = matchResident(residents, incomingRes);
+    if (!match) {
+      const copy = Object.assign({}, incomingRes, { meds: (incomingRes.meds || []).map((m) => Object.assign({}, m)) });
+      residents.push(copy);
+      if (incomingRes.id) idMap[incomingRes.id] = copy.id;
+      return;
+    }
+    if (incomingRes.id) idMap[incomingRes.id] = match.id;
+    ["sourceId", "name", "room", "unit", "dob", "allergies", "codeStatus", "notes", "profile", "outStatus", "outNote"].forEach((key) => {
+      if ((match[key] == null || match[key] === "") && incomingRes[key]) match[key] = incomingRes[key];
+    });
+    match.meds = match.meds || [];
+    (incomingRes.meds || []).forEach((incomingMed) => {
+      const medMatch = matchMed(match.meds, incomingMed);
+      if (!medMatch) {
+        match.meds.push(Object.assign({}, incomingMed));
+        if (incomingRes.id && incomingMed.id) medMap[incomingRes.id + "|" + incomingMed.id] = incomingMed.id;
+        return;
+      }
+      if (incomingRes.id && incomingMed.id) medMap[incomingRes.id + "|" + incomingMed.id] = medMatch.id;
+    });
+  });
+  const remapped = (extra.administrations || []).map((admin) => {
+    const copy = Object.assign({}, admin);
+    if (copy.residentId && idMap[copy.residentId]) copy.residentId = idMap[copy.residentId];
+    const medKey = (admin.residentId || "") + "|" + (admin.medId || "");
+    if (medMap[medKey]) copy.medId = medMap[medKey];
+    return copy;
+  });
+  const remappedVitals = (extra.vitalsLogs || []).map((vital) => {
+    const copy = Object.assign({}, vital);
+    if (copy.residentId && idMap[copy.residentId]) copy.residentId = idMap[copy.residentId];
+    return copy;
+  });
+  const out = Object.assign({}, base);
+  out.residents = residents;
+  out.administrations = mergeAdministrations(base.administrations, remapped);
+  out.vitalsLogs = mergeVitals(base.vitalsLogs, remappedVitals);
+  if (extra.lastBackupAt && String(extra.lastBackupAt) > String(out.lastBackupAt || "")) out.lastBackupAt = extra.lastBackupAt;
+  const logs = Array.isArray(base.goLiveLog) ? base.goLiveLog.slice() : [];
+  (extra.goLiveLog || []).forEach((item) => {
+    const key = JSON.stringify(item);
+    if (!logs.some((x) => JSON.stringify(x) === key)) logs.push(item);
+  });
+  if (logs.length) out.goLiveLog = logs;
+  if (!out.goLive && extra.goLive) out.goLive = extra.goLive;
+  out.syncRevision = Math.max(Number(base.syncRevision) || 0, Number(extra.syncRevision) || 0);
+  return normalizeState(out);
 }
 function snapshotBeforeReplace() {
   try {
@@ -3721,6 +3851,11 @@ let fileHandle = null;
 let diskTimer = null;
 let diskChain = Promise.resolve();
 let serverMode = false;
+let serverSyncTimer = null;
+let serverRetryTimer = null;
+let serverPullInFlight = false;
+let serverBaseRevision = 0;
+let serverOffline = false;
 let linkedName = "";
 let mirrorHandle = null;
 let mirrorName = "";
@@ -3753,20 +3888,105 @@ async function writeHandle(handle, json) {
   await writable.write(json);
   await writable.close();
 }
+function persistLocalState() {
+  const json = JSON.stringify(state);
+  localStorage.setItem(STORE_KEY, json);
+  try { localStorage.setItem(BACKUP_KEY, json); } catch (e) {}
+}
+function applyServerState(data, mergeLocal) {
+  if (!data || !Array.isArray(data.residents)) return false;
+  const incoming = normalizeState(data);
+  state = mergeLocal ? mergeEmarStates(incoming, state) : incoming;
+  if (data.syncRevision != null) serverBaseRevision = Number(data.syncRevision) || serverBaseRevision;
+  if (state.syncRevision != null) serverBaseRevision = Math.max(serverBaseRevision, Number(state.syncRevision) || 0);
+  persistLocalState();
+  return true;
+}
+function refreshUiAfterSync() {
+  renderNurse();
+  if (!$("modalBack") || !$("modalBack").classList.contains("show")) {
+    renderPass();
+    renderResidents();
+  }
+}
+async function pullServerState() {
+  if (!serverMode || serverPullInFlight) return false;
+  serverPullInFlight = true;
+  try {
+    const res = await fetch("/api/load", { cache: "no-store" });
+    if (!res.ok) throw new Error("load failed");
+    const text = await res.text();
+    serverOffline = false;
+    if (!text.trim()) return false;
+    const data = JSON.parse(text);
+    if (!data || !Array.isArray(data.residents)) return false;
+    const remoteRev = Number(data.syncRevision) || 0;
+    const before = JSON.stringify(state);
+    state = mergeEmarStates(normalizeState(data), state);
+    if (remoteRev) serverBaseRevision = Math.max(serverBaseRevision, remoteRev);
+    persistLocalState();
+    if (JSON.stringify(state) !== before) refreshUiAfterSync();
+    if (serverOffline) return true;
+    return true;
+  } catch (err) {
+    serverOffline = true;
+    setSavePill("Server unreachable. Working offline; will sync when it returns.");
+    setLine("primarySaveStatus", "Primary file: server unreachable, using this browser until it returns", true);
+    return false;
+  } finally {
+    serverPullInFlight = false;
+  }
+}
+function startServerSyncLoop() {
+  if (serverSyncTimer) clearInterval(serverSyncTimer);
+  if (serverRetryTimer) clearInterval(serverRetryTimer);
+  serverSyncTimer = setInterval(() => {
+    const before = JSON.stringify(state.administrations || []);
+    pullServerState().then((ok) => {
+      if (!ok) return;
+      const after = JSON.stringify(state.administrations || []);
+      if (after !== before) scheduleDiskSave();
+    });
+  }, 15000);
+  serverRetryTimer = setInterval(() => {
+    if (!serverMode) return;
+    if (serverOffline) {
+      pullServerState().then((ok) => { if (ok) scheduleDiskSave(); });
+    }
+  }, 5000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && serverMode) pullServerState();
+  });
+}
 async function writeDisk() {
   const json = JSON.stringify(state, null, 2);
   const stamp = fmtClock(new Date());
   let primaryWarn = false;
   if (serverMode) {
     try {
+      await pullServerState();
+      state.syncRevision = serverBaseRevision;
+      const json = JSON.stringify(state, null, 2);
       const res = await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" }, body: json });
       if (!res.ok) throw new Error("local save failed");
+      const text = await res.text();
+      if (text.trim()) {
+        try {
+          const merged = JSON.parse(text);
+          if (merged && Array.isArray(merged.residents)) applyServerState(merged, true);
+        } catch (e) {}
+      }
+      serverOffline = false;
       primarySavedAt = stamp;
       setSavePill("Auto-saving to: emar-data.json (Saved " + stamp + ")");
       setLine("primarySaveStatus", "Primary file: emar-data.json (Saved " + stamp + ")", false);
+      refreshUiAfterSync();
     } catch (err) {
       primaryWarn = true;
-      setLine("primarySaveStatus", "Primary file write failed: " + (err && err.message ? err.message : "write error"), true);
+      serverOffline = true;
+      persistLocalState();
+      setSavePill("Server unreachable. Saved in this browser; will sync when it returns.");
+      setLine("primarySaveStatus", "Primary file write failed: " + (err && err.message ? err.message : "write error") + ". Kept in this browser.", true);
     }
   } else if (fileHandle) {
     try {
@@ -3935,28 +4155,53 @@ async function createAutoFile() {
     alert("Could not create that JSON file: " + (err && err.message ? err.message : err));
   }
 }
-async function bootDisk() {
-  const localHost = location.hostname === "127.0.0.1" || location.hostname === "localhost";
-  if (location.protocol === "http:" && localHost) {
-    try {
-      const res = await fetch("/api/load", { cache: "no-store" });
-      if (res.ok) {
-        serverMode = true;
-        const text = await res.text();
-        if (text.trim()) {
-          const data = JSON.parse(text);
-          if (data && Array.isArray(data.residents) && (data.residents.length || !state.residents.length)) {
-            state = normalizeState(data);
-            localStorage.setItem(STORE_KEY, JSON.stringify(state));
-          }
+async function tryEnterServerMode() {
+  if (serverMode) return true;
+  if (location.protocol !== "http:" && location.protocol !== "https:") return false;
+  try {
+    const res = await fetch("/api/load", { cache: "no-store" });
+    if (!res.ok) return false;
+    serverMode = true;
+    serverOffline = false;
+    const text = await res.text();
+    const hadServerSession = localStorage.getItem(SERVER_MODE_KEY) === "1";
+    if (text.trim()) {
+      const data = JSON.parse(text);
+      if (data && Array.isArray(data.residents) && (data.residents.length || !state.residents.length)) {
+        if (hadServerSession) {
+          // Keep sign-offs this device recorded while the server was unreachable.
+          state = mergeEmarStates(normalizeState(data), state);
+        } else {
+          state = normalizeState(data);
         }
-        setSavePill("Auto-saving to: emar-data.json");
-        renderNurse();
-        renderPass();
-        scheduleDiskSave();
-        return;
+        if (data.syncRevision != null) serverBaseRevision = Number(data.syncRevision) || 0;
+        persistLocalState();
+      } else if (hadServerSession && state.residents.length) {
+        state = mergeEmarStates(normalizeState(data && data.residents ? data : blankState()), state);
+        persistLocalState();
       }
-    } catch (e) {}
+    }
+    try { localStorage.setItem(SERVER_MODE_KEY, "1"); } catch (e) {}
+    setSavePill("Auto-saving to: emar-data.json");
+    renderNurse();
+    renderPass();
+    startServerSyncLoop();
+    scheduleDiskSave();
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+async function bootDisk() {
+  if (await tryEnterServerMode()) return;
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    setSavePill("LAN server not reachable. Working from this browser and retrying.");
+    if (!serverRetryTimer) {
+      serverRetryTimer = setInterval(() => {
+        if (serverMode) return;
+        tryEnterServerMode();
+      }, 5000);
+    }
   }
   const saved = await recalledHandle();
   if (!saved) return;
@@ -4912,6 +5157,14 @@ renderPass();
 Promise.resolve(bootDisk()).then(() => { seedDemoIfEmpty(); applyProfileSeed(false); renderResidents(); renderPass(); }).catch(() => { seedDemoIfEmpty(); applyProfileSeed(false); renderResidents(); renderPass(); });
 renderGoLiveSettings();
 bindTour();
+window.__emarTest = {
+  getState: () => state,
+  isServerMode: () => serverMode,
+  isOffline: () => serverOffline,
+  pull: () => pullServerState(),
+  save: () => writeDisk(),
+  merge: (a, b) => mergeEmarStates(a, b)
+};
 
 </script>
 </body>

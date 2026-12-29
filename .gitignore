@@ -10,6 +10,7 @@ desktop.ini
 imported-from-pdfs.json
 emar-data.json
 emar-data-backup.json
+emar-data.json.lock
 backups/
 ocr/ocr-output/
 ocr/samples/ocr-output/
