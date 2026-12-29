@@ -3,18 +3,22 @@
 
 Binds to 10.0.0.0/8, 172.16.0.0/12, and 192.168.0.0/16. It does not bind 0.0.0.0
 or a public address. Loopback is included so the host computer can open the app.
+
+Saves merge with the current emar-data.json so a stale browser tab, a second
+Chromebook, or the hourly PCC import cannot erase another writer's sign-offs.
 """
 from __future__ import annotations
 
 import argparse
 import ipaddress
-import json
-import os
 import socket
+import sys
 import threading
-from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from emar_merge import apply_save, dumps_state, load_current, parse_state
 
 ROOT = Path(__file__).resolve().parent.parent
 HTML = ROOT / "local-emar.html"
@@ -61,49 +65,16 @@ def local_private_ips() -> list[str]:
     return sorted(found)
 
 
-def atomic_write(path: Path, text: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, path)
-
-
-def prune_backups(days: int = 7) -> None:
-    if not SNAPDIR.exists():
-        return
-    cutoff = datetime.now() - timedelta(days=days)
-    for item in SNAPDIR.glob("emar-backup-*.json"):
-        if datetime.fromtimestamp(item.stat().st_mtime) < cutoff:
-            item.unlink()
-
-
-def save_redundant(text: str) -> None:
-    json.loads(text)
-    atomic_write(DATA, text)
-    atomic_write(BACKUP, text)
-    SNAPDIR.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
-    atomic_write(SNAPDIR / f"emar-backup-{stamp}.json", text)
-    prune_backups(7)
-
-
 def read_data() -> str:
-    for path in (DATA, BACKUP):
-        if path.exists():
-            text = path.read_text(encoding="utf-8")
-            if text.strip():
-                try:
-                    json.loads(text)
-                    return text
-                except json.JSONDecodeError:
-                    continue
-    return ""
+    state = load_current(DATA, BACKUP)
+    if not state:
+        return ""
+    return dumps_state(state)
 
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args) -> None:
-        sys_stderr = __import__("sys").stderr
-        sys_stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
+        sys.stderr.write("%s - %s\n" % (self.address_string(), fmt % args))
 
     def _send(self, code: int, body: bytes, content_type: str) -> None:
         self.send_response(code)
@@ -130,21 +101,35 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length") or "0")
         body = self.rfile.read(length).decode("utf-8")
         try:
-            save_redundant(body)
+            incoming = parse_state(body)
+            if incoming is None:
+                raise ValueError("empty")
+            merged = apply_save(DATA, incoming, backup_path=BACKUP, snap_dir=SNAPDIR)
         except Exception:
             self._send(400, b'{"ok":false}', "application/json")
             return
-        self._send(200, b'{"ok":true}', "application/json")
+        payload = dumps_state(merged).encode("utf-8")
+        self._send(200, payload, "application/json; charset=utf-8")
+
+
+def configure_paths(data_dir: Path) -> None:
+    global DATA, BACKUP, SNAPDIR
+    DATA = data_dir / "emar-data.json"
+    BACKUP = data_dir / "emar-data-backup.json"
+    SNAPDIR = data_dir / "backups"
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="LAN-only local eMAR server")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--bind", default="", help="Optional private LAN IPv4 address")
+    parser.add_argument("--data-dir", default="", help="Optional folder for emar-data.json and backups")
     args = parser.parse_args()
     if not HTML.exists():
         print("local-emar.html was not found next to the server-sync folder.")
         return 1
+    if args.data_dir:
+        configure_paths(Path(args.data_dir).resolve())
     addresses = local_private_ips()
     if args.bind:
         if not is_private_lan(args.bind):
